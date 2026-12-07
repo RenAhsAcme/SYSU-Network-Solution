@@ -1,0 +1,12 @@
+#!/bin/sh
+umask 077
+run=/var/run/sysu-security
+mkdir -p "$run" || exit 1
+exec 9>"$run/lock" || exit 1
+flock -x 9 || exit 1
+/usr/bin/ucode /usr/libexec/sysu-security/guard.uc "$@"
+result=$?
+if [ "$result" -ne 0 ] && [ "$1" != status ]; then
+	logger -t sysu-security "网关防护同步失败（$1），请检查 LuCI 状态"
+fi
+exit "$result"

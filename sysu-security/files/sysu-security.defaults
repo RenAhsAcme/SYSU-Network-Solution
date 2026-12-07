@@ -1,0 +1,8 @@
+#!/bin/sh
+uci -q get sysu-security.ndp >/dev/null && exit 0
+uci batch <<'EOF'
+set sysu-security.ndp=ndp
+set sysu-security.ndp.enabled='0'
+set sysu-security.ndp.network='wan6'
+commit sysu-security
+EOF

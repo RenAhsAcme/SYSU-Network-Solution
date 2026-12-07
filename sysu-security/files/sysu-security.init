@@ -1,0 +1,22 @@
+#!/bin/sh /etc/rc.common
+START=97
+STOP=10
+USE_PROCD=1
+
+start_service() { :; }
+
+service_started() {
+	/usr/libexec/sysu-security/guard start
+}
+
+reload_service() {
+	/usr/libexec/sysu-security/guard sync
+}
+
+stop_service() {
+	/usr/libexec/sysu-security/guard stop || exit 1
+}
+
+service_triggers() {
+	procd_add_reload_trigger sysu-security
+}

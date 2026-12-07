@@ -26,6 +26,8 @@ AAAA 过滤配置见 [config/sysu-openwrt-aaaa.conf](config/sysu-openwrt-aaaa.co
 
 SYSU SNAT 双栈出口地址池、LuCI 设置与迁移说明见 [docs/sysu-snat.md](docs/sysu-snat.md)，实现位于 `snat`。
 
+SYSU 安全提供 IPv4 网关 ARP、IPv6 网关 NDP 与路由器通告防护，构建和 LuCI 设置见 [docs/sysu-security.md](docs/sysu-security.md)，实现位于 `sysu-security`。
+
 ## 如何贡献
 
 欢迎您通过 Issue 和 PR 更新本仓库。详细请见 [贡献指南](.github/CONTRIBUTING.md)。

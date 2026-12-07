@@ -1,0 +1,6 @@
+#!/bin/sh
+case "$1:$2" in
+	list:) printf '%s\n' '{"status":{}}' ;;
+	call:status) exec /usr/libexec/sysu-security/guard status ;;
+	*) exit 1 ;;
+esac

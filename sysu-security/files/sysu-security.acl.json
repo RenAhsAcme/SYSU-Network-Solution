@@ -1,0 +1,12 @@
+{
+	"sysu-security": {
+		"description": "View and configure SYSU Security",
+		"read": {
+			"ubus": { "sysu-security": ["status"] },
+			"uci": ["sysu-security"]
+		},
+		"write": {
+			"uci": ["sysu-security"]
+		}
+	}
+}

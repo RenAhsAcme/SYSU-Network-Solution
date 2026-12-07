@@ -1,0 +1,8 @@
+{
+	"admin/services/sysu-security": {
+		"title": "SYSU 安全",
+		"order": 62,
+		"action": { "type": "view", "path": "sysu-security" },
+		"depends": { "acl": ["sysu-security"], "uci": { "sysu-security": true } }
+	}
+}

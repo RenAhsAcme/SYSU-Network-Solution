@@ -1,0 +1,7 @@
+case "$ACTION" in
+	ifup|ifupdate|ifdown)
+		if [ -f /var/run/sysu-security/active ] && [ -n "$INTERFACE" ]; then
+			/usr/libexec/sysu-security/guard sync "$INTERFACE"
+		fi
+		;;
+esac

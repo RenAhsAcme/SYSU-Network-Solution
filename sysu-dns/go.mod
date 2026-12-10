@@ -4,7 +4,7 @@ go 1.24.9
 
 require (
 	github.com/IrineSistiana/mosdns/v5 v5.3.4
-	github.com/go-chi/chi/v5 v5.2.3
+	github.com/go-chi/chi/v5 v5.4.0
 	github.com/miekg/dns v1.1.70
 	github.com/prometheus/client_golang v1.23.2
 	golang.org/x/sync v0.19.0

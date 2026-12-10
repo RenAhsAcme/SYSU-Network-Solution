@@ -1,0 +1,1 @@
+{"sysu-dns":{"description":"Manage SYSU DNS","read":{"uci":["sysu-dns"],"ubus":{"service":["list"]}},"write":{"uci":["sysu-dns"]}}}

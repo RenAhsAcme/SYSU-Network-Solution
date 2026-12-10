@@ -1,0 +1,1 @@
+{"admin/services/sysu-dns":{"title":"SYSU DNS","order":63,"action":{"type":"view","path":"sysu-dns"},"depends":{"acl":["sysu-dns"]}}}

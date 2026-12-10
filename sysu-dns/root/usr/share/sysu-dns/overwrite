@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+[ "$(uci -q get sysu-dns.main.enabled)" = 1 ] || exit 0
+[ "$(uci -q get sysu-dns.main.routing)" = 1 ] || exit 0
+tmp=$(mktemp "$1.sysu.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+/usr/share/sysu-dns/overwrite.rb "$1" "$(uci -q get sysu-dns.main.group || :)" > "$tmp"
+SAFE_PATHS=/usr/share/openclash:/etc/ssl /etc/openclash/core/clash_meta -t -d /etc/openclash -f "$tmp" >/dev/null
+mv -f "$tmp" "$1"

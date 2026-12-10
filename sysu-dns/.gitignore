@@ -1,0 +1,5 @@
+/clash.yaml
+!/go.mod
+!/root/etc/init.d/
+!/root/usr/share/luci/menu.d/
+!/root/usr/share/rpcd/acl.d/

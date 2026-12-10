@@ -1,0 +1,4 @@
+config service 'main'
+	option enabled '0'
+	option speculate '1'
+	option routing '0'

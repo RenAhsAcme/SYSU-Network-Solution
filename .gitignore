@@ -532,3 +532,6 @@ $RECYCLE.BIN/
 minieap/src/build/
 minieap/src/sysu-auth
 __pycache__/
+
+# Context for AI
+AGENTS.md

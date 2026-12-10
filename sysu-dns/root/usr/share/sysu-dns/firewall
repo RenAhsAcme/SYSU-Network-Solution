@@ -1,0 +1,53 @@
+#!/bin/sh
+set -eu
+mode=${1:-apply}
+if [ "$mode" = apply ]; then
+	[ "$(uci -q get sysu-dns.main.enabled)" = 1 ] || exit 0
+	[ "$(uci -q get sysu-dns.main.routing)" = 1 ] || exit 0
+fi
+
+# 使用 OpenClash 已建立的 fw4 链和策略路由，保留其他防火墙的处理。
+exec 9>/var/lock/sysu-dns-firewall.lock
+flock -x 9
+if [ "$mode" = clean ] && ! nft list set inet fw4 sysu_direct4 >/dev/null 2>&1; then exit 0; fi
+batch=$(mktemp)
+trap 'rm -f "$batch"' EXIT
+for entry in direct4:ipv4_addr direct6:ipv6_addr proxy4:ipv4_addr; do
+	[ "$mode" != clean ] || continue
+	echo "add set inet fw4 sysu_${entry%:*} { type ${entry#*:}; flags timeout; }" >> "$batch"
+done
+for chain in input openclash openclash_output openclash_mangle openclash_mangle_output openclash_v6 openclash_output_v6 openclash_mangle_v6 openclash_mangle_output_v6; do
+	rules=$(nft -a list chain inet fw4 "$chain" 2>/dev/null) || continue
+	echo "$rules" | sed -n 's/.*comment "sysu-dns".*# handle \([0-9]*\).*/\1/p' | while read -r handle; do
+		echo "delete rule inet fw4 $chain handle $handle"
+	done >> "$batch"
+	[ "$mode" != clean ] || continue
+	if [ "$chain" = input ]; then
+		echo 'insert rule inet fw4 input tcp dport 6055 ct status & dnat == 0 drop comment "sysu-dns"' >> "$batch"
+		continue
+	fi
+	family=ip; direct=direct4; localset=localnetwork
+	case $chain in *_v6) family=ip6; direct=direct6; localset=localnetwork6;; esac
+	match="ct direction original meta l4proto { tcp, udp } th dport != 53"
+	case $chain in *output*) match="$match meta skgid != 65534";; esac
+	prefix="insert rule inet fw4 $chain $match"
+	if [ "$family" = ip ]; then
+		case $chain in
+			openclash|openclash_output) action='meta l4proto tcp redirect to :6055';;
+			openclash_mangle) action='meta l4proto udp meta mark set 0x162 tproxy ip to 127.0.0.1:6056 accept';;
+			openclash_mangle_output) action='meta l4proto udp meta mark set 0x162 accept';;
+		esac
+		echo "$prefix ip daddr != @$localset ip daddr @sysu_proxy4 $action comment \"sysu-dns\"" >> "$batch"
+	fi
+	echo "$prefix $family daddr @sysu_$direct return comment \"sysu-dns\"" >> "$batch"
+done
+if [ "$mode" = clean ]; then
+	for set in sysu_direct4 sysu_direct6 sysu_proxy4; do
+		echo "destroy set inet fw4 $set" >> "$batch"
+	done
+fi
+if [ "$mode" = check ]; then nft -c -f "$batch"; exit; fi
+nft -f "$batch"
+if [ "$mode" = apply ] && [ -e /var/run/sysu-dns/config.yaml ] && curl -fsS --max-time 1 http://127.0.0.1:6057/metrics >/dev/null 2>&1; then
+	curl -fsS --max-time 15 -X POST http://127.0.0.1:6057/plugins/policy/restore >/dev/null
+fi

@@ -4,6 +4,20 @@
 >
 > 本仓库为 OpenWrt 提供了覆盖认证、SNAT、安全、DNS 优化四个插件，可利用 AI 工具阅读以快速部署到你的设备上。
 
+> [!WARNING]
+>
+> 该仓库的初衷是互帮互助，总结前辈经验，帮助同学加速基础设施配置工作。该仓库绝对不会为黑灰产、严重影响师生用网公平、干扰中大网络基础设施的行为提供任何便利！
+>
+> 我们坚决反对利用本仓库提供情报的衍生信息，针对性地从事危害公平绿色网络环境的行为，包括但不限于大量占用闲置带宽，不合理使用校园网，实施网络攻击等。
+>
+> 如果您执意从事上述行为，我们为您准备了其他焚诀，[请点击阅读](https://www.baidu.com/s?wd=%E5%85%A8%E5%AE%B6%E6%AD%BB%E5%AE%8C%E6%80%8E%E4%B9%88%E5%8A%9E)。
+>
+> The original intent of this repository is to foster mutual assistance—pooling the experience of those who came before us to help fellow students expedite the setup of their network infrastructure. This repository will, under no circumstances, facilitate illicit or "gray-area" activities, nor will it support actions that compromise equitable network access for students and faculty or interfere with the university’s network infrastructure.
+>
+> We strictly oppose the use of any information derived from this repository to engage in activities that undermine a fair and healthy network environment. Such prohibited actions include, but are not limited to, the excessive consumption of idle bandwidth, the unreasonable use of the campus network, or the execution of cyberattacks.
+>
+> Should you persist in such behavior, we have prepared a special "remedy" for you—[click here to read it](https://www.google.com/search?q=What+should+I+do+if+my+entire+family+dies).
+
 # 中山大学校园网 - 适用于学生的畅享方案
 
 作为学生畅游校园网的方案。

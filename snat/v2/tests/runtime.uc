@@ -32,7 +32,10 @@ for (let family in [4, 6]) {
     eq(index(text, 'meta skgid 65534') >= 0, true);
     eq(index(text, 'flush ruleset') < 0, true);
     eq(index(text, 'goto slot0') >= 0, true);
-    eq(index(text, 'jhash') >= 0, true);
+    eq(index(text, 'map stable { typeof numgen random mod 1024 : verdict;') >= 0, true);
+    let ip = family == 4 ? 'ip' : 'ip6';
+    eq(index(text, 'jhash ' + ip + ' saddr mod 1024 seed 0x73797375 vmap @stable') >= 0, true);
+    eq(index(text, 'jhash ' + ip + ' saddr . udp sport mod 1024 seed 0x7461696c vmap @stable') >= 0, true);
     eq(index(probe_rules(family, ctx.device, [members[0].address]), 'priority 98') >= 0, true);
 }
 printf('runtime: %d checks passed\n', n);

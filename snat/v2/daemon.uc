@@ -100,7 +100,7 @@ function commit(f, force) {
     } else net.install(config, f.ctx, f.members, clock(), f.mapping);
     f.rule_shape = net.rule_shape(f.family); f.identity_rules = identity_rules;
     f.next_audit = clock() + 10;
-    f.next_rules = clock() + 30; f.rules_ok = true;
+    f.next_rules = clock() + 30; f.rules_ok = f.rule_shape != null;
 }
 
 function start_listener(f, pending) {

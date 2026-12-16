@@ -44,7 +44,8 @@ export function rules(config, ctx, members, now, mapping) {
                 if (mapping[i] < 0 || mapping[i] >= n) die('invalid slot');
                 push(buckets, i + ' : goto slot' + mapping[i]);
             }
-            push(out, 'map stable { typeof jhash ' + ip + ' saddr mod 1024 : verdict; elements = { ' + join(', ', buckets) + ' }; }');
+            // nft 1.1.6 回读 typeof jhash 时丢失子表达式。这里只借用 numgen 的 32 位键类型。
+            push(out, 'map stable { typeof numgen random mod 1024 : verdict; elements = { ' + join(', ', buckets) + ' }; }');
         }
     }
     push(out, 'chain postrouting { type nat hook postrouting priority 99; policy accept;',

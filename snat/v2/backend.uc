@@ -215,15 +215,23 @@ export function verify(config, ctx, source, references, port) {
 };
 
 function argument(args, name) { let i = index(args, name); return i < 0 ? null : args[i+1]; }
+function policy_routes() {
+    // 首次启动时 40960 表尚不存在，直接查询会失败。仅在完整查询成功后判断表是否为空。
+    return filter(json_command(['/sbin/ip', '-N', '-j', '-6', 'route', 'show', 'table', 'all']),
+        r => +r.table == 40960);
+}
+function policy_rules() {
+    return json_command(['/sbin/ip', '-N', '-j', '-6', 'rule', 'show', 'priority', '32000']);
+}
 export function route_exists(args) {
     if (args[0] == 'rule') {
-        let rs = json_command(['/sbin/ip', '-j', '-6', 'rule', 'show', 'priority', '32000']);
+        let rs = policy_rules();
         return length(filter(rs, r => +r.priority == 32000 && '' + r.table == '40960' &&
             r.iif == argument(args, 'iif') &&
             cidr(split(r.dst || '::', '/')[0], r.dstlen || +split(r.dst || '::/0', '/')[1], 6) == argument(args, 'to'))) > 0;
     }
     let table = argument(args, 'table') || 'main';
-    let rs = json_command(['/sbin/ip', '-j', '-6', 'route', 'show', 'table', table]);
+    let rs = table == '40960' ? policy_routes() : json_command(['/sbin/ip', '-j', '-6', 'route', 'show', 'table', table]);
     let from = argument(args, 'from'), gateway = argument(args, 'via');
     return length(filter(rs, r => r.dev == argument(args, 'dev') && +r.metric == 4096 &&
         (args[2] == 'default' ? r.dst == 'default' : r.dst && cidr(split(r.dst, '/')[0], +split(r.dst, '/')[1], 6) == args[2]) &&
@@ -248,9 +256,8 @@ export function routes(ctx, config, owned) {
     ];
     if (config.main.tailscale_enabled) push(desired,
         ['route', 'add', 'default', 'from', config.main.tailscale_ipv6, 'via', ctx.gateway, 'dev', ctx.device, 'metric', '4096']);
-    let before = capture(['/sbin/ip', '-6', 'route', 'show', 'table', '40960']).text;
-    let rule = capture(['/sbin/ip', '-6', 'rule', 'show', 'priority', '32000']).text;
-    if ((!owned || !length(owned)) && (length(trim(before)) || length(trim(rule)))) die('route ownership unavailable');
+    if (!length(owned || []) && (length(policy_routes()) || length(policy_rules())))
+        die('route ownership unavailable');
     for (let old in owned || []) if (index(map(desired, a => join(' ', a)), join(' ', old)) < 0)
         remove_route(old);
     for (let args in desired) {
